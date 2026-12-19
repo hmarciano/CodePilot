@@ -1,0 +1,5 @@
+.connection-badge{display:inline-flex;align-items:center;padding:5px 10px;border-radius:20px;background:#fff2df;color:#855b22;font-size:12px;font-weight:650}
+.connection-badge.connected{background:#e2f5ef;color:#207b60}
+.form .form{margin-top:4px;padding-top:14px;border-top:1px solid #e0e3ef}
+.form .check{display:flex;align-items:center;gap:8px}
+button:disabled{opacity:.55;cursor:not-allowed}

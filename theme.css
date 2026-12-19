@@ -1,0 +1,27 @@
+.header-actions{display:flex;align-items:center;gap:10px}
+#theme-toggle{white-space:nowrap;font-size:12px;padding:7px 10px}
+html[data-theme="dark"]{color-scheme:dark;background:#161827;color:#e5e6f4}
+html[data-theme="dark"] body{background:#161827;color:#e5e6f4}
+html[data-theme="dark"] .sidebar{background:#101224}
+html[data-theme="dark"] header,html[data-theme="dark"] .panel,html[data-theme="dark"] .suggestion,
+html[data-theme="dark"] .message,html[data-theme="dark"] .stat,html[data-theme="dark"] #output-dialog{
+  background:#222538;color:#e5e6f4;border-color:#35394e
+}
+html[data-theme="dark"] .message.user{background:#302b50;border-color:#49406f}
+html[data-theme="dark"] .muted,html[data-theme="dark"] .empty,html[data-theme="dark"] .crumb,
+html[data-theme="dark"] .suggestion small{color:#a8adc5}
+html[data-theme="dark"] .crumb b,html[data-theme="dark"] .suggestion{color:#e5e6f4}
+html[data-theme="dark"] input,html[data-theme="dark"] textarea,html[data-theme="dark"] select,
+html[data-theme="dark"] .secondary,html[data-theme="dark"] .status{
+  background:#292d42;color:#e5e6f4;border-color:#40465e
+}
+html[data-theme="dark"] .status{color:#c3c6d9}
+html[data-theme="dark"] .message b{color:#b4a7ff}
+html[data-theme="dark"] .form .form{border-color:#40465e}
+html[data-theme="dark"] .connection-badge{background:#45371f;color:#f2d69f}
+html[data-theme="dark"] .connection-badge.connected{background:#1c4037;color:#9be0c9}
+html[data-theme="dark"] .composer{background:#222538}
+html[data-theme="dark"] .hero{box-shadow:0 12px 30px #0003}
+.mcp-schema{white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto}
+.mcp-result{min-height:75px}
+@media(max-width:620px){.header-actions{gap:4px}#theme-toggle{padding:5px;font-size:10px}}

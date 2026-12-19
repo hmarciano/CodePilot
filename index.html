@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CodePilot Studio</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/connection.css">
+  <link rel="stylesheet" href="/theme.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><div class="brandmark">⌘</div><div><strong id="brand-name">CodePilot</strong><small>STUDIO</small></div></div>
+    <div class="nav-label">WERKRUIMTE</div>
+    <nav id="nav">
+      <button data-view="chat" class="active"><span>◈</span> Code zoeken</button>
+      <button data-view="snippets"><span>▤</span> Codebibliotheek</button>
+      <button data-view="knowledge"><span>▧</span> Kennisbank</button>
+      <button data-view="observer"><span>◉</span> Meekijken</button>
+      <button data-view="roblox"><span>◇</span> Roblox &amp; MCP</button>
+      <button data-view="admin"><span>⚙</span> Beheer</button>
+    </nav>
+    <div class="side-bottom"><div class="avatar">C</div><div class="identity"><strong>CodePilot Studio</strong><small>Cloudwerkruimte</small></div></div>
+  </aside>
+  <main>
+    <header><div class="crumb">Werkruimte <span>/</span> <b id="crumb">Code zoeken</b></div><div class="header-actions"><button id="update-ready" class="primary" type="button" hidden>Update klaar</button><button id="theme-toggle" class="secondary" type="button">Donker thema</button><div id="status" class="status online"><i></i> Eigen database</div></div></header>
+    <section id="content"></section>
+  </main>
+  <div id="toast" role="status"></div>
+  <dialog id="output-dialog"><div class="row"><h3>C# · Uitvoer</h3><button class="secondary" onclick="document.querySelector('#output-dialog').close()">Sluiten</button></div><pre id="run-output"></pre></dialog>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

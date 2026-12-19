@@ -1,0 +1,5 @@
+build/
+releases/
+vendor/
+.tools/
+Build-Release.exe
