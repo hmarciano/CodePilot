@@ -1,0 +1,62 @@
+name: CodePilot release
+
+on:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: codepilot-release-main
+  cancel-in-progress: true
+
+jobs:
+  release:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Bouw Windows-versie
+        shell: powershell
+        env:
+          CODEPILOT_SUPABASE_PUBLISHABLE_KEY: ${{ vars.CODEPILOT_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          $version = "2.2.$env:GITHUB_RUN_NUMBER"
+          "CODEPILOT_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+          & $compiler /nologo /target:exe /out:Build-Release.exe /reference:System.dll /reference:System.Core.dll /reference:System.IO.Compression.FileSystem.dll Build-Release.cs PublicProjectConfig.cs
+          if ($LASTEXITCODE -ne 0) { throw 'De bouwtool kon niet worden gemaakt.' }
+          & .\Build-Release.exe $version
+          if ($LASTEXITCODE -ne 0) { throw 'De CodePilot-build is mislukt.' }
+
+      - name: Test CodePilot
+        shell: powershell
+        run: |
+          $testDir = Join-Path $env:RUNNER_TEMP 'codepilot-self-test'
+          $app = Join-Path $PWD "build\$env:CODEPILOT_VERSION\app\CodePilot.exe"
+          $process = Start-Process -FilePath $app -ArgumentList @('--self-test', ('"' + $testDir + '"')) -Wait -PassThru
+          $report = Join-Path $testDir 'test-result.txt'
+          if (!(Test-Path -LiteralPath $report)) { throw 'Geen testresultaat ontvangen.' }
+          $result = Get-Content -LiteralPath $report -Raw
+          Write-Output $result
+          if (!$result.StartsWith('PASS:')) { throw 'De CodePilot-test is mislukt.' }
+
+      - name: Publiceer GitHub-release
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "v$env:CODEPILOT_VERSION"
+          $release = Join-Path $PWD "releases\$env:CODEPILOT_VERSION"
+          $manifest = Join-Path $release 'releases.win.json'
+          $package = Join-Path $release "CodePilotStudio-$env:CODEPILOT_VERSION-full.nupkg"
+          $installer = Join-Path $PWD "build\$env:CODEPILOT_VERSION\CodePilot-Updates-Setup.exe"
+          foreach ($file in @($manifest, $package, $installer)) {
+            if (!(Test-Path -LiteralPath $file)) { throw "Releasebestand ontbreekt: $file" }
+          }
+          & gh release view $tag --repo $env:GITHUB_REPOSITORY 2>$null
+          if ($LASTEXITCODE -eq 0) { Write-Output 'Deze release bestaat al.'; exit 0 }
+          & gh release create $tag $manifest $package $installer --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title "CodePilot $env:CODEPILOT_VERSION" --notes 'Automatisch gebouwde Windows-versie.'
+          if ($LASTEXITCODE -ne 0) { throw 'GitHub kon de release niet publiceren.' }
