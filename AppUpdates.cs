@@ -44,6 +44,15 @@ partial class CodePilotDesktop {
             lock(UpdateGate) { updateReady=ready; updateStatus=message; updateBusy=false; }
         });
     }
+    static void RestartForUpdate() {
+        lock(UpdateGate) {
+            if(!updateReady) throw new InvalidOperationException("Er staat nog geen update klaar.");
+        }
+        var manager=new UpdateManager(new GithubSource(ReleaseRepository,null,false));
+        var pending=manager.UpdatePendingRestart;
+        if(!manager.IsInstalled || pending==null) throw new InvalidOperationException("De gedownloade update is niet meer beschikbaar.");
+        manager.ApplyUpdatesAndRestart(pending);
+    }
     static object UpdateRoute(string method,string path,out int status) {
         status=200;
         if(method=="POST" && path=="/api/updates/check") CheckUpdates();

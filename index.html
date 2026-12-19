@@ -20,13 +20,25 @@
       <button data-view="roblox"><span>◇</span> Roblox &amp; MCP</button>
       <button data-view="admin"><span>⚙</span> Beheer</button>
     </nav>
-    <div class="side-bottom"><div class="avatar">C</div><div class="identity"><strong>CodePilot Studio</strong><small>Cloudwerkruimte</small></div></div>
+    <div class="side-bottom">
+      <div class="avatar">C</div><div class="identity"><strong>CodePilot Studio</strong><small>Cloudwerkruimte</small></div>
+      <button id="updates-button" class="updates-icon" type="button" title="Updates controleren" aria-label="Updates controleren" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m-4-4 4 4 4-4"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>
+        <span class="update-dot" hidden></span>
+      </button>
+    </div>
   </aside>
   <main>
-    <header><div class="crumb">Werkruimte <span>/</span> <b id="crumb">Code zoeken</b></div><div class="header-actions"><button id="update-ready" class="primary" type="button" hidden>Update klaar</button><button id="theme-toggle" class="secondary" type="button">Donker thema</button><div id="status" class="status online"><i></i> Eigen database</div></div></header>
+    <header><div class="crumb">Werkruimte <span>/</span> <b id="crumb">Code zoeken</b></div><div class="header-actions"><button id="theme-toggle" class="secondary" type="button">Donker thema</button><div id="status" class="status online"><i></i> Eigen database</div></div></header>
     <section id="content"></section>
   </main>
   <div id="toast" role="status"></div>
+  <dialog id="updates-dialog" aria-labelledby="updates-title">
+    <div class="row"><h3 id="updates-title">CodePilot-updates</h3><button class="secondary" id="updates-close" type="button">Sluiten</button></div>
+    <p id="updates-status" role="status" class="muted">Updates controleren…</p>
+    <p class="muted">Een beschikbare update wordt automatisch gedownload. Herstart CodePilot wanneer de update klaarstaat.</p>
+    <div class="row"><button class="secondary" id="updates-check" type="button">Opnieuw controleren</button><button class="primary" id="updates-restart" type="button" hidden>Herstart en installeer</button></div>
+  </dialog>
   <dialog id="output-dialog"><div class="row"><h3>C# · Uitvoer</h3><button class="secondary" onclick="document.querySelector('#output-dialog').close()">Sluiten</button></div><pre id="run-output"></pre></dialog>
   <script type="module" src="/app.js"></script>
 </body>

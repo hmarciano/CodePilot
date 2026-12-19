@@ -25,6 +25,12 @@ partial class CodePilotDesktop {
                         throw new Exception("Een onderdeel van de interface reageerde niet.");
                     };
                     await waitFor("!!document.querySelector('#open-admin')");
+                    await waitFor("!!document.querySelector('#updates-button svg')");
+                    await web.ExecuteScriptAsync("document.querySelector('#updates-button').click()");
+                    await waitFor("document.querySelector('#updates-dialog').open");
+                    await waitFor("document.querySelector('#updates-status').textContent.includes('update-installer')");
+                    await web.ExecuteScriptAsync("document.querySelector('#updates-close').click()");
+                    await waitFor("!document.querySelector('#updates-dialog').open");
                     await web.ExecuteScriptAsync("document.querySelector('#theme-toggle').click()");
                     await waitFor("document.documentElement.dataset.theme==='dark'");
                     await web.ExecuteScriptAsync("document.querySelector('#theme-toggle').click()");

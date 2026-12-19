@@ -60,6 +60,13 @@ partial class CodePilotDesktop {
                                 Process.Start(new ProcessStartInfo(ReleaseRepository+"/releases/new") { UseShellExecute=true });
                                 return;
                             }
+                            if(Field(msg,"type")=="restart-for-update") {
+                                try { RestartForUpdate(); }
+                                catch(Exception ex) {
+                                    if(!IsDisposed) web.CoreWebView2.PostWebMessageAsJson(Json.Serialize(new { type="update-restart-error",message=ex.Message }));
+                                }
+                                return;
+                            }
                             if(Field(msg,"type")!="run") return;
                             string source=Field(msg,"code"); if(source.Length>20000) return;
                             string output=await Task.Run(delegate { return RunCSharp(source); });

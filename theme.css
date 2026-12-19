@@ -25,3 +25,16 @@ html[data-theme="dark"] .hero{box-shadow:0 12px 30px #0003}
 .mcp-schema{white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto}
 .mcp-result{min-height:75px}
 @media(max-width:620px){.header-actions{gap:4px}#theme-toggle{padding:5px;font-size:10px}}
+.identity{flex:1;overflow:hidden}
+.identity strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.updates-icon{position:relative;display:grid;place-items:center;flex:none;width:36px;height:36px;padding:0;border:1px solid #525874;border-radius:50%;background:#272c45;color:#f5f4ff}
+.updates-icon:hover{background:#383e5b}
+.updates-icon svg{width:19px;height:19px}
+.updates-icon[data-ready="true"]{background:#6c58e8;border-color:#a995ff}
+.update-dot{position:absolute;top:-2px;right:-2px;width:10px;height:10px;border:2px solid #171b32;border-radius:50%;background:#6fe0af}
+#updates-dialog{width:min(420px,85vw);padding:22px;border:1px solid #dce0ec;border-radius:16px;background:#fff;color:#20243a;box-shadow:0 16px 55px #12162c35}
+#updates-dialog::backdrop{background:#171b3280}
+#updates-dialog .row{gap:10px;flex-wrap:wrap}
+#updates-status{font-weight:650}
+#updates-restart[hidden],.update-dot[hidden]{display:none}
+html[data-theme="dark"] #updates-dialog{background:#222538;color:#e5e6f4;border-color:#35394e}

@@ -30,8 +30,41 @@ function go(next){
   render();window.scrollTo(0,0);
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.view));
-document.querySelector('#update-ready').onclick=()=>go('admin');
+const updatesDialog=document.querySelector('#updates-dialog');
+const updatesButton=document.querySelector('#updates-button');
+function displayUpdates(update){
+  updatesButton.dataset.ready=String(update.ready);
+  updatesButton.title=update.ready?'Update staat klaar':'Updates controleren';
+  updatesButton.setAttribute('aria-label',updatesButton.title);
+  updatesButton.querySelector('.update-dot').hidden=!update.ready;
+  document.querySelector('#updates-status').textContent=update.status;
+  document.querySelector('#updates-check').disabled=update.busy||update.ready;
+  document.querySelector('#updates-restart').hidden=!update.ready;
+  const detail=document.querySelector('#update-status');if(detail)detail.textContent=update.status;
+}
+async function refreshUpdates(check=false){
+  const update=await api(check?'updates/check':'updates',check?'POST':'GET',check?{}:undefined);
+  displayUpdates(update);
+}
+async function checkFromDialog(){
+  document.querySelector('#updates-check').disabled=true;
+  try{await refreshUpdates(true);}catch(error){document.querySelector('#updates-status').textContent=error.message;document.querySelector('#updates-check').disabled=false;}
+}
+updatesButton.onclick=()=>{if(!updatesDialog.open)updatesDialog.showModal();checkFromDialog();};
+document.querySelector('#updates-close').onclick=()=>updatesDialog.close();
+document.querySelector('#updates-check').onclick=checkFromDialog;
+document.querySelector('#updates-restart').onclick=()=>{
+  if(window.chrome?.webview){
+    document.querySelector('#updates-restart').disabled=true;
+    document.querySelector('#updates-status').textContent='CodePilot herstarten…';
+    window.chrome.webview.postMessage({type:'restart-for-update'});
+  }else document.querySelector('#updates-status').textContent='Sluit CodePilot en open het opnieuw om de update te installeren.';
+};
 if(window.chrome?.webview)window.chrome.webview.addEventListener('message',e=>{
+  if(e.data.type==='update-restart-error'){
+    document.querySelector('#updates-status').textContent=e.data.message;
+    document.querySelector('#updates-restart').disabled=false;
+  }
   if(e.data.type==='run-result'){
     document.querySelector('#run-output').textContent=e.data.output;
     document.querySelector('#output-dialog').showModal();
@@ -43,6 +76,7 @@ function updateStatus(){
   status.innerHTML='<i></i>'+(state.supabaseChecking?'Verbinding controleren':!state.supabaseReady?'Niet verbonden':observer.active||google.active?'Meekijken actief':'Supabase verbonden');
 }
 async function updateObserver(){
+  try{await refreshUpdates();}catch{}
   try{
     const connection=await api('connection');
     if(state.supabaseReady!==connection.ready || state.supabaseChecking!==connection.checking || state.supabaseMessage!==connection.message){
@@ -54,10 +88,6 @@ async function updateObserver(){
     google=await api('google-observer');
     const googleDetail=document.querySelector('#google-status');
     if(googleDetail)googleDetail.textContent=google.status;
-    const updateDetail=document.querySelector('#update-status');
-    const update=await api('updates');
-    if(updateDetail)updateDetail.textContent=update.status;
-    document.querySelector('#update-ready').hidden=!update.ready;
     updateStatus();
   }catch{}
 }
@@ -199,7 +229,7 @@ function renderAdmin(){
     '<p class="muted">Hiermee worden vragen en gevonden code online bewaard als nieuwe voorbeelden. Een verkeerde match kan zo ook worden bewaard. Je kunt voorbeelden verwijderen in de kennisbank. Deze optie staat na opnieuw starten uit.</p></div>'+
     (state.legacyCount?'<div class="panel"><h3>Bestaande lokale voorbeelden</h3><p>'+esc(state.legacyCount)+' voorbeelden kunnen worden gekopieerd naar Supabase. De lokale exemplaren blijven staan.</p><button class="secondary" id="import" '+(!state.supabaseReady?'disabled':'')+'>Kopieer naar Supabase</button></div>':'');
   document.querySelector('#check-updates').onclick=async()=>{
-    try{const update=await api('updates/check','POST',{});document.querySelector('#update-status').textContent=update.status;}catch(error){toast(error.message);}
+    try{await refreshUpdates(true);}catch(error){toast(error.message);}
   };
   document.querySelector('#publish-update').onclick=()=>{
     if(window.chrome?.webview)window.chrome.webview.postMessage({type:'publish-release'});
